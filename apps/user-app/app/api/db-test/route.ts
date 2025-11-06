@@ -1,43 +1,67 @@
-import { prisma } from '@repo/db';
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
+// Import your shared Prisma client
+import { PrismaClient } from "@repo/db";
 
-// Your correct import, based on your package.json
+const prisma = new PrismaClient();
+
+// This ensures the route is re-evaluated on every request
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    // 1. Create a unique email for the new user
-    const uniqueEmail = `test-${Date.now()}@example.com`;
+    // 1. Generate unique data for the test user
+    const uniqueId = Date.now();
+    const testEmail = `test-${uniqueId}@example.com`;
+    const testNumber = `${uniqueId}`.slice(-10); // Use last 10 digits of timestamp
 
-    // 2. Create a new user in the database
-    console.log('Attempting to create user...');
-    const newUser = await prisma.user.create({
+    // 2. CREATE: Try to create a new user
+    const createdUser = await prisma.user.create({
       data: {
-        email: uniqueEmail,
-        name: 'Test User',
+        email: testEmail,
+        name: "DB Test User",
+        number: testNumber, // This is required
+        password: "test-password", // <-- FIX: Added the mandatory 'password' field
       },
     });
-    console.log('User created:', newUser);
 
-    // 3. Fetch all users from the database
-    console.log('Fetching all users...');
-    const allUsers = await prisma.user.findMany();
-    console.log('Users fetched:', allUsers);
-
-    // 4. Send a successful response
-    return NextResponse.json({
-      message: 'Prisma test successful!',
-      newUser: newUser,
-      allUsers: allUsers,
+    // 3. READ: Try to find the user we just created
+    const foundUser = await prisma.user.findUnique({
+      where: {
+        email: testEmail,
+      },
     });
-  } catch (e: any) {
-    // 5. Send an error response if something fails
-    console.error('Prisma test failed:', e);
+
+    if (!foundUser || foundUser.id !== createdUser.id) {
+      throw new Error("Failed to find the user we just created.");
+    }
+
+    // 4. DELETE: Clean up the test user
+    await prisma.user.delete({
+      where: {
+        id: createdUser.id,
+      },
+    });
+
+    // 5. SUCCESS: If all steps passed, return a success message
+    return NextResponse.json({
+      status: "success",
+      message: "Database test passed: CREATE, READ, and DELETE successful.",
+      user: createdUser.email,
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    // 5. ERROR: If any step failed, return an error message
+    console.error("Database test failed:", error);
     return NextResponse.json(
       {
-        message: 'Prisma test failed.',
-        error: e.message,
+        status: "error",
+        message: "Database test failed.",
+        error: error.message || "Unknown error",
       },
       { status: 500 }
     );
+  } finally {
+    // 6. DISCONNECT: Always disconnect the client
+    await prisma.$disconnect();
   }
 }

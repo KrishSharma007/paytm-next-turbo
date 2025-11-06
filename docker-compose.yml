@@ -1,0 +1,16 @@
+services:
+  Database:
+    image: postgres
+    ports:
+      - 5432:5432
+    environment:
+      - POSTGRES_DB=paytm
+      - POSTGRES_USER=Krish
+      - POSTGRES_PASSWORD=Krish@007
+    container_name: paytm_db
+    restart: always
+    volumes:
+      - data:/var/lib/postgresql
+
+volumes:
+  data:

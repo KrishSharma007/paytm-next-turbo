@@ -141,7 +141,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "/home/Krish/Desktop/web-projects/paytm-project-next/packages/db/generated/client",
+      "value": "/Users/krishsharma/Desktop/paytm-next/paytm-next-turbo/packages/db/generated/client",
       "fromEnvVar": null
     },
     "config": {
@@ -150,16 +150,16 @@ const config = {
     "binaryTargets": [
       {
         "fromEnvVar": null,
-        "value": "debian-openssl-3.0.x",
+        "value": "darwin-arm64",
         "native": true
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "/home/Krish/Desktop/web-projects/paytm-project-next/packages/db/prisma/schema.prisma",
+    "sourceFilePath": "/Users/krishsharma/Desktop/paytm-next/paytm-next-turbo/packages/db/prisma/schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
-    "rootEnvPath": null,
+    "rootEnvPath": "../../.env",
     "schemaEnvPath": "../../.env"
   },
   "relativePath": "../../prisma",
@@ -169,7 +169,6 @@ const config = {
     "db"
   ],
   "activeProvider": "postgresql",
-  "postinstall": false,
   "inlineDatasources": {
     "db": {
       "url": {
